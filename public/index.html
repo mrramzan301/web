@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Scraper Zip — Poori Website Download</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(circle at 50% 30%,#0d2e20 0%,#071710 55%,#030a06 100%);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+  .card{width:100%;max-width:520px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:20px;padding:28px;backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  h1{font-size:26px;margin-bottom:6px}
+  h1 span{color:#34d399}
+  p.sub{color:rgba(255,255,255,.65);font-size:14px;line-height:1.5;margin-bottom:20px}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(0,0,0,.35);color:#fff;font-size:15px;outline:none;margin-bottom:12px}
+  input:focus{border-color:#34d399}
+  button{width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#04120b;
+    font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  #status{margin-top:14px;font-size:14px;color:rgba(255,255,255,.8);min-height:20px;line-height:1.5}
+  .feat{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .feat span{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(52,211,153,.12);
+    border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+  footer{margin-top:22px;text-align:center;font-size:13px;color:rgba(255,255,255,.55)}
+  footer b{color:#34d399}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Web Scraper <span>Zip</span></h1>
+    <p class="sub">Kisi bhi website ka link daalein — poora page, CSS, JavaScript, images aur fonts folders ke saath ek zip file mein download ho jayega.</p>
+    <input id="url" type="url" placeholder="https://example.com" autocomplete="off">
+    <button id="btn">Poori Web Download Karo (ZIP)</button>
+    <div id="status"></div>
+    <div class="feat"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Images</span><span>Fonts</span><span>Folders same</span></div>
+    <footer>Developed by <b>Ramzan Ahsan</b></footer>
+  </div>
+<script>
+  const btn=document.getElementById('btn'), inp=document.getElementById('url'), st=document.getElementById('status');
+  btn.onclick=async()=>{
+    let u=inp.value.trim();
+    if(!u){st.textContent='Pehle website ka link daalein.';return;}
+    if(!/^https?:\/\//i.test(u)) u='https://'+u;
+    btn.disabled=true; st.textContent='Website scrape ho rahi hai, thora intezar karein...';
+    try{
+      const r=await fetch('/api/scrape?url='+encodeURIComponent(u));
+      if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||('HTTP '+r.status));}
+      const blob=await r.blob();
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=(new URL(u).hostname||'web')+'-web.zip';
+      a.click(); URL.revokeObjectURL(a.href);
+      st.textContent='Ho gaya! Zip download ho gayi hai.';
+    }catch(e){ st.textContent='Masla: '+e.message; }
+    btn.disabled=false;
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click();});
+</script>
+</body>
+</html>
